@@ -7,6 +7,7 @@ import { Compass, Sparkles, RotateCcw, Camera, UserCheck } from "lucide-react";
 interface LogPoseQuizProps {
   onTryFlashInLab: (flashId: string) => void;
   onOpenArtistById: (artistId: string) => void;
+  onQuizCompleted?: () => void;
 }
 
 type ArchetypeKey = "anime" | "piercing" | "blackwork" | "fineline";
@@ -173,6 +174,7 @@ const RESULTS: Record<
 export function LogPoseQuiz({
   onTryFlashInLab,
   onOpenArtistById,
+  onQuizCompleted,
 }: LogPoseQuizProps) {
   const [step, setStep] = useState(0);
   const [scores, setScores] = useState<Record<ArchetypeKey, number>>({
@@ -192,9 +194,13 @@ export function LogPoseQuiz({
   const winner = RESULTS[winningKey];
 
   const handleAnswer = (archetype: ArchetypeKey, angle: number) => {
+    const nextStep = step + 1;
     setScores((prev) => ({ ...prev, [archetype]: prev[archetype] + 1 }));
     setNeedleAngle((prev) => prev + 360 + angle);
-    setStep((s) => s + 1);
+    setStep(nextStep);
+    if (nextStep >= QUESTIONS.length) {
+      onQuizCompleted?.();
+    }
   };
 
   const resetQuiz = () => {
@@ -204,7 +210,10 @@ export function LogPoseQuiz({
   };
 
   return (
-    <section id="log-pose" className="relative py-20 sm:py-24 border-t border-white/8">
+    <section
+      id="log-pose"
+      className="relative py-20 sm:py-24 border-t border-white/8 scroll-mt-24"
+    >
       <div className="max-w-5xl mx-auto px-4 sm:px-6">
         <div className="rounded-[32px] glass-deck border-purple-500/30 p-6 sm:p-10 relative overflow-hidden">
           <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-purple-600/15 blur-[90px] pointer-events-none" />

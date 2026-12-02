@@ -21,7 +21,13 @@ const CRIME_PRESETS = [
   "CAPITÁN REBELDE CON DEMASIADA TINTA Y CERO ARREPENTIMIENTO EN EL NUEVO MUNDO.",
 ];
 
-export function WantedCreatorSection() {
+interface WantedCreatorSectionProps {
+  onWantedInteracted?: () => void;
+}
+
+export function WantedCreatorSection({
+  onWantedInteracted,
+}: WantedCreatorSectionProps) {
   const [pirateName, setPirateName] = useState("MONKEY D. TÚ");
   const [followers, setFollowers] = useState(1450);
   const [statusTag, setStatusTag] = useState<"DEAD OR ALIVE" | "ONLY ALIVE">("DEAD OR ALIVE");
@@ -84,6 +90,7 @@ export function WantedCreatorSection() {
     ctx.drawImage(v, 0, 0);
     setPhotoSrc(c.toDataURL("image/jpeg", 0.92));
     setIsCustomPhoto(true);
+    onWantedInteracted?.();
     stopCam();
   };
 
@@ -95,6 +102,7 @@ export function WantedCreatorSection() {
       if (typeof reader.result === "string") {
         setPhotoSrc(reader.result);
         setIsCustomPhoto(true);
+        onWantedInteracted?.();
         stopCam();
       }
     };
@@ -144,7 +152,9 @@ export function WantedCreatorSection() {
 
       const img = await new Promise<HTMLImageElement>((resolve, reject) => {
         const i = new Image();
-        i.crossOrigin = "anonymous";
+        if (!photoSrc.startsWith("data:")) {
+          i.crossOrigin = "anonymous";
+        }
         i.onload = () => resolve(i);
         i.onerror = reject;
         i.src = photoSrc;
@@ -154,7 +164,6 @@ export function WantedCreatorSection() {
       ctx.beginPath();
       ctx.rect(px, py, pw, ph);
       ctx.clip();
-      ctx.filter = `sepia(${sepiaStrength}%) contrast(116%) brightness(96%)`;
 
       // Cover crop
       const imgRatio = img.naturalWidth / img.naturalHeight;
@@ -171,6 +180,25 @@ export function WantedCreatorSection() {
         sy = Math.max(0, (img.naturalHeight - sh) * 0.25);
       }
       ctx.drawImage(img, sx, sy, sw, sh, px, py, pw, ph);
+
+      // Pixel-accurate sepia vintage tone (100% compatible with iOS Safari & Chrome!)
+      if (sepiaStrength > 0) {
+        const amount = sepiaStrength / 100;
+        const imgData = ctx.getImageData(px, py, pw, ph);
+        const d = imgData.data;
+        for (let idx = 0; idx < d.length; idx += 4) {
+          const r = d[idx];
+          const g = d[idx + 1];
+          const b = d[idx + 2];
+          const sr = Math.min(255, r * 0.393 + g * 0.769 + b * 0.189);
+          const sg = Math.min(255, r * 0.349 + g * 0.686 + b * 0.168);
+          const sb = Math.min(255, r * 0.272 + g * 0.534 + b * 0.131);
+          d[idx] = Math.round(r * (1 - amount) + sr * amount);
+          d[idx + 1] = Math.round(g * (1 - amount) + sg * amount);
+          d[idx + 2] = Math.round(b * (1 - amount) + sb * amount);
+        }
+        ctx.putImageData(imgData, px, py);
+      }
       ctx.restore();
 
       ctx.strokeStyle = "#2B1A10";
@@ -229,6 +257,7 @@ export function WantedCreatorSection() {
       a.href = url;
       a.download = `wanted-${cleanName.toLowerCase().replace(/\s+/g, "-")}.png`;
       a.click();
+      onWantedInteracted?.();
     } catch (err) {
       console.error("Failed generating wanted poster:", err);
     } finally {
@@ -239,7 +268,7 @@ export function WantedCreatorSection() {
   return (
     <section
       id="crea-tu-wanted"
-      className="relative py-20 sm:py-28 border-t border-white/8 overflow-hidden"
+      className="relative py-20 sm:py-28 border-t border-white/8 overflow-hidden scroll-mt-24"
     >
       <div className="absolute right-0 top-20 w-[440px] h-[440px] rounded-full bg-amber-500/10 blur-[130px] pointer-events-none" />
 
@@ -428,7 +457,7 @@ export function WantedCreatorSection() {
               <div className="absolute -inset-4 bg-gradient-to-tr from-purple-600/25 via-transparent to-amber-400/25 blur-2xl rounded-3xl pointer-events-none" />
               <div className="relative wanted-parchment rounded-2xl p-5 sm:p-6 border-2 border-[#7A5429]/75 shadow-2xl">
                 <div className="relative z-10 text-center">
-                  <div className="wanted-ink font-[family-name:var(--font-cinzel)] font-black text-5xl sm:text-[3.35rem] leading-none tracking-[0.14em] scale-y-110">
+                  <div className="wanted-ink font-[family-name:var(--font-cinzel)] font-black text-[clamp(2.3rem,8vw,3.35rem)] leading-none tracking-[0.14em] scale-y-110 whitespace-nowrap">
                     WANTED
                   </div>
                 </div>
@@ -465,14 +494,14 @@ export function WantedCreatorSection() {
                   {pirateName.trim() || "PIRATA GRAND LINE"}
                 </div>
 
-                <div className="relative z-10 mt-2 flex items-center justify-center gap-1.5 py-1.5 rounded-lg bg-[#2B1A10]/[0.08]">
-                  <span className="wanted-ink font-[family-name:var(--font-cinzel)] font-black text-2xl">
+                <div className="relative z-10 mt-2 flex items-center justify-center gap-1.5 py-1.5 rounded-lg bg-[#2B1A10]/[0.08] overflow-hidden">
+                  <span className="wanted-ink font-[family-name:var(--font-cinzel)] font-black text-xl sm:text-2xl shrink-0">
                     ฿
                   </span>
                   <AnimatedCounter
                     value={bounty}
                     suffix="-"
-                    className="wanted-ink font-[family-name:var(--font-mono)] font-extrabold text-xl sm:text-2xl tracking-wider"
+                    className="wanted-ink font-[family-name:var(--font-mono)] font-extrabold text-lg sm:text-2xl tracking-wide tabular-nums whitespace-nowrap"
                   />
                 </div>
 

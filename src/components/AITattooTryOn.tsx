@@ -35,7 +35,16 @@ import {
 
 interface AITattooTryOnProps {
   externalFlashId?: string | null;
+  externalDemoId?: "forearm" | "shoulder" | null;
+  onLabInteracted?: () => void;
 }
+
+const PROMPT_PRESETS = [
+  "Luffy Gear 5 con nubes y rayos Haki",
+  "Zoro Santoryu 3 katanas estilo manga",
+  "Brújula Grand Line con olas japonesas",
+  "Polilla animal print fineline lunar",
+];
 
 const INK_MODES: { id: InkMode; label: string; badge: string }[] = [
   { id: "healed", label: "Tinta Curada", badge: "Realista" },
@@ -44,7 +53,11 @@ const INK_MODES: { id: InkMode; label: string; badge: string }[] = [
   { id: "haki-red", label: "Tinta Haki Roja", badge: "Anime" },
 ];
 
-export function AITattooTryOn({ externalFlashId }: AITattooTryOnProps) {
+export function AITattooTryOn({
+  externalFlashId,
+  externalDemoId,
+  onLabInteracted,
+}: AITattooTryOnProps) {
   const [selectedDemoId, setSelectedDemoId] = useState(DEMO_CANVASES[0].id);
   const [photoSrc, setPhotoSrc] = useState<string>(DEMO_CANVASES[0].image);
   const [selectedFlash, setSelectedFlash] = useState<TattooFlash>(TATTOO_FLASHES[0]);
@@ -105,6 +118,25 @@ export function AITattooTryOn({ externalFlashId }: AITattooTryOnProps) {
       setAiRenderedPhoto(null);
     }
   }, [externalFlashId]);
+
+  // Respond when the Body Haki Map selects a demo canvas
+  useEffect(() => {
+    if (!externalDemoId) return;
+    const demo = DEMO_CANVASES.find((d) => d.id === externalDemoId);
+    if (demo) {
+      stopCamera();
+      setSelectedDemoId(demo.id);
+      setPhotoSrc(demo.image);
+      setAiRenderedPhoto(null);
+      setTransform((prev) => ({
+        ...prev,
+        x: demo.defaultPos.x,
+        y: demo.defaultPos.y,
+        scale: demo.defaultPos.scale,
+        rotate: demo.defaultPos.rotate,
+      }));
+    }
+  }, [externalDemoId]);
 
   // Cleanup camera stream on unmount
   useEffect(() => {
@@ -211,10 +243,19 @@ export function AITattooTryOn({ externalFlashId }: AITattooTryOnProps) {
     }));
   };
 
-  // Pointer dragging directly on stage
+  // Pointer dragging directly on stage (supports both tattoo positioning & live Before/After curtain!)
   const handleStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (compareMode || aiRenderedPhoto || cameraOpen) return;
+    if (aiRenderedPhoto || cameraOpen || !stageRef.current) return;
     e.currentTarget.setPointerCapture(e.pointerId);
+
+    if (compareMode) {
+      const rect = stageRef.current.getBoundingClientRect();
+      const pct = ((e.clientX - rect.left) / rect.width) * 100;
+      setSplitPercent(Math.max(5, Math.min(95, Math.round(pct))));
+      dragStateRef.current.dragging = true;
+      return;
+    }
+
     dragStateRef.current = {
       dragging: true,
       startClientX: e.clientX,
@@ -222,11 +263,19 @@ export function AITattooTryOn({ externalFlashId }: AITattooTryOnProps) {
       originX: transform.x,
       originY: transform.y,
     };
+    onLabInteracted?.();
   };
 
   const handleStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!dragStateRef.current.dragging || !stageRef.current) return;
     const rect = stageRef.current.getBoundingClientRect();
+
+    if (compareMode) {
+      const pct = ((e.clientX - rect.left) / rect.width) * 100;
+      setSplitPercent(Math.max(5, Math.min(95, Math.round(pct))));
+      return;
+    }
+
     const dxPct = ((e.clientX - dragStateRef.current.startClientX) / rect.width) * 100;
     const dyPct = ((e.clientY - dragStateRef.current.startClientY) / rect.height) * 100;
     setTransform((prev) => ({
@@ -234,6 +283,20 @@ export function AITattooTryOn({ externalFlashId }: AITattooTryOnProps) {
       x: Math.max(8, Math.min(92, dragStateRef.current.originX + dxPct)),
       y: Math.max(8, Math.min(92, dragStateRef.current.originY + dyPct)),
     }));
+  };
+
+  const handleResetPlacement = () => {
+    const demo =
+      DEMO_CANVASES.find((d) => d.id === selectedDemoId) || DEMO_CANVASES[0];
+    setTransform({
+      x: demo.defaultPos.x,
+      y: demo.defaultPos.y,
+      scale: demo.defaultPos.scale,
+      rotate: demo.defaultPos.rotate,
+      opacity: 0.88,
+      curve: 8,
+      flipX: false,
+    });
   };
 
   const handleStagePointerUp = () => {
@@ -257,6 +320,7 @@ export function AITattooTryOn({ externalFlashId }: AITattooTryOnProps) {
   const handleRunAiMagic = async (action: "composite" | "generate-flash") => {
     setIsGeneratingAi(true);
     setAiStatusMsg(null);
+    onLabInteracted?.();
     try {
       const payload: Record<string, unknown> = {
         action,
@@ -368,7 +432,10 @@ export function AITattooTryOn({ externalFlashId }: AITattooTryOnProps) {
   };
 
   return (
-    <section id="probador-ia" className="relative py-20 sm:py-28 border-t border-white/8">
+    <section
+      id="probador-ia"
+      className="relative py-20 sm:py-28 border-t border-white/8 scroll-mt-24"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         {/* Section Title */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
@@ -586,18 +653,32 @@ export function AITattooTryOn({ externalFlashId }: AITattooTryOnProps) {
 
                   {/* Top HUD Pill */}
                   <div className="absolute top-3.5 inset-x-3.5 flex items-center justify-between gap-2 pointer-events-none">
-                    <span className="px-3 py-1.5 rounded-xl bg-black/65 backdrop-blur-md border border-white/15 text-[11px] font-bold text-zinc-200">
+                    <span className="px-3 py-1.5 rounded-xl bg-black/70 backdrop-blur-md border border-white/15 text-[11px] font-bold text-zinc-200">
                       {aiRenderedPhoto
                         ? "✨ Render Gemini AI"
+                        : compareMode
+                        ? "↔ Desliza sobre la foto para comparar Antes / Después"
                         : "✋ Arrastra el tatuaje directamente sobre tu piel"}
                     </span>
-                    {aiRenderedPhoto && (
+                    {aiRenderedPhoto ? (
                       <button
                         type="button"
                         onClick={() => setAiRenderedPhoto(null)}
                         className="pointer-events-auto px-3 py-1.5 rounded-xl bg-purple-600 text-white text-[11px] font-bold cursor-pointer"
                       >
                         Volver al editor vivo
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleResetPlacement();
+                        }}
+                        className="pointer-events-auto px-2.5 py-1.5 rounded-xl bg-black/70 hover:bg-black/90 backdrop-blur-md border border-white/15 text-[11px] font-bold text-zinc-300 hover:text-white cursor-pointer"
+                        title="Centrar tatuaje"
+                      >
+                        Centrar
                       </button>
                     )}
                   </div>
@@ -687,6 +768,23 @@ export function AITattooTryOn({ externalFlashId }: AITattooTryOnProps) {
                   className="w-full px-3.5 py-2.5 rounded-2xl bg-black/45 border border-white/12 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-purple-400 resize-none"
                 />
 
+                {/* 1-Tap Idea Chips */}
+                <div className="flex flex-wrap gap-1.5">
+                  {PROMPT_PRESETS.map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => {
+                        setAiPrompt(preset);
+                        onLabInteracted?.();
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-white/6 hover:bg-purple-500/20 border border-white/10 hover:border-purple-400/35 text-[10.5px] font-semibold text-zinc-300 hover:text-white transition-colors cursor-pointer"
+                    >
+                      + {preset}
+                    </button>
+                  ))}
+                </div>
+
                 <div className="grid grid-cols-2 gap-2">
                   <select
                     value={aiStyle}
@@ -765,7 +863,7 @@ export function AITattooTryOn({ externalFlashId }: AITattooTryOnProps) {
                 </label>
               </div>
 
-              <div className="grid grid-cols-5 gap-2">
+              <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
                 {TATTOO_FLASHES.map((flash) => {
                   const active = !customTattooSrc && selectedFlash.id === flash.id;
                   return (
@@ -776,6 +874,7 @@ export function AITattooTryOn({ externalFlashId }: AITattooTryOnProps) {
                         setSelectedFlash(flash);
                         setCustomTattooSrc(null);
                         setAiRenderedPhoto(null);
+                        onLabInteracted?.();
                       }}
                       title={flash.name}
                       className={`relative aspect-square rounded-2xl overflow-hidden bg-white p-1.5 border-2 transition-all cursor-pointer ${

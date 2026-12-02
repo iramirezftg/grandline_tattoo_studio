@@ -104,8 +104,12 @@ export async function exportTattooPreviewPng(params: {
   ctx.scale((transform.flipX ? -1 : 1) * curveScaleX, 1);
   ctx.globalCompositeOperation = "multiply";
   ctx.globalAlpha = inkMode === "healed" ? transform.opacity * 0.86 : transform.opacity;
-  if (inkMode === "healed") {
-    ctx.filter = "blur(0.45px)";
+  if (inkMode === "healed" && "filter" in ctx) {
+    try {
+      ctx.filter = "blur(0.45px)";
+    } catch {
+      // Fallback safely on browsers without CanvasRenderingContext2D.filter
+    }
   }
   ctx.drawImage(tattooCanvas, -drawW / 2, -drawH / 2, drawW, drawH);
   ctx.restore();
@@ -130,7 +134,9 @@ export async function exportTattooPreviewPng(params: {
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
-    img.crossOrigin = "anonymous";
+    if (!src.startsWith("data:")) {
+      img.crossOrigin = "anonymous";
+    }
     img.onload = () => resolve(img);
     img.onerror = (err) => reject(err);
     img.src = src;

@@ -44,6 +44,29 @@ export function ArtistModal({
     setLightboxImage(null);
   }, [artist?.id]);
 
+  // Lock background scroll & support Escape key while modal is open
+  useEffect(() => {
+    if (!artist) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (lightboxImage) {
+          setLightboxImage(null);
+        } else {
+          onClose();
+        }
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [artist, lightboxImage, onClose]);
+
   if (!artist) return null;
 
   const bounty = calculateBounty(
@@ -71,10 +94,10 @@ export function ArtistModal({
           className="relative w-full max-w-5xl max-h-[92vh] overflow-y-auto rounded-3xl bg-[#10111A] border border-purple-500/30 shadow-[0_30px_100px_rgba(0,0,0,0.85)]"
         >
           {/* Top Dossier Header */}
-          <div className="sticky top-0 z-20 flex items-center justify-between gap-4 px-5 sm:px-7 py-4 bg-[#10111A]/95 backdrop-blur-md border-b border-white/10">
-            <div className="flex items-center gap-3 min-w-0">
+          <div className="sticky top-0 z-20 flex items-center justify-between gap-3 px-4 sm:px-7 py-3.5 sm:py-4 bg-[#10111A]/95 backdrop-blur-md border-b border-white/10">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0">
               <span
-                className="px-2.5 py-1 rounded-lg text-[10px] font-extrabold uppercase tracking-[0.2em] border"
+                className="px-2.5 py-1 rounded-lg text-[10px] font-extrabold uppercase tracking-[0.16em] border shrink-0"
                 style={{
                   color: rank.color,
                   borderColor: `${rank.color}55`,
@@ -83,15 +106,15 @@ export function ArtistModal({
               >
                 {rank.title}
               </span>
-              <h3 className="font-[family-name:var(--font-cinzel)] font-black text-lg sm:text-xl text-white truncate">
-                EXPEDIENTE: {artist.name}
+              <h3 className="font-[family-name:var(--font-cinzel)] font-black text-base sm:text-xl text-white truncate">
+                {artist.name}
               </h3>
             </div>
             <button
               type="button"
               onClick={onClose}
               aria-label="Cerrar expediente"
-              className="p-2 rounded-xl bg-white/8 hover:bg-white/15 text-zinc-200 transition-colors cursor-pointer"
+              className="p-2 rounded-xl bg-white/8 hover:bg-white/15 text-zinc-200 transition-colors cursor-pointer shrink-0"
             >
               <X className="w-5 h-5" />
             </button>

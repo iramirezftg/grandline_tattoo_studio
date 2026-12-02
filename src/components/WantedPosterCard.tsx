@@ -102,7 +102,7 @@ export function WantedPosterCard({
 
         {/* Classic WANTED Headline */}
         <div className="relative z-10 text-center">
-          <h3 className="wanted-ink font-[family-name:var(--font-cinzel)] font-black text-[2.35rem] sm:text-[2.65rem] leading-none tracking-[0.14em] scale-y-110">
+          <h3 className="wanted-ink font-[family-name:var(--font-cinzel)] font-black text-[clamp(1.85rem,5.4vw,2.45rem)] leading-none tracking-[0.12em] scale-y-110 whitespace-nowrap">
             WANTED
           </h3>
         </div>
@@ -135,28 +135,28 @@ export function WantedPosterCard({
         </div>
 
         {/* DEAD OR ALIVE */}
-        <div className="relative z-10 mt-2.5 flex items-center justify-center gap-2">
-          <span className="text-[#4B2E1B] text-lg font-serif leading-none">❧</span>
-          <span className="wanted-ink font-[family-name:var(--font-cinzel)] font-extrabold text-sm sm:text-base tracking-[0.26em]">
+        <div className="relative z-10 mt-2.5 flex items-center justify-center gap-1.5">
+          <span className="text-[#4B2E1B] text-base font-serif leading-none">❧</span>
+          <span className="wanted-ink font-[family-name:var(--font-cinzel)] font-extrabold text-xs sm:text-sm tracking-[0.22em] whitespace-nowrap">
             {artist.statusTag}
           </span>
-          <span className="text-[#4B2E1B] text-lg font-serif leading-none scale-x-[-1]">❧</span>
+          <span className="text-[#4B2E1B] text-base font-serif leading-none scale-x-[-1]">❧</span>
         </div>
 
         {/* Artist Pirate Name */}
         <div className="relative z-10 text-center mt-0.5">
-          <div className="wanted-ink font-[family-name:var(--font-cinzel)] font-black text-xl sm:text-2xl tracking-[0.06em] truncate">
+          <div className="wanted-ink font-[family-name:var(--font-cinzel)] font-black text-lg sm:text-xl tracking-[0.05em] truncate">
             {artist.name}
           </div>
-          <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#5C3A21] truncate">
+          <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#5C3A21] truncate">
             {artist.epithet}
           </div>
         </div>
 
         {/* LIVE DYNAMIC BOUNTY LINE */}
-        <div className="relative z-10 mt-2 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg bg-[#2B1A10]/[0.07] border border-[#2B1A10]/15">
+        <div className="relative z-10 mt-2 flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-[#2B1A10]/[0.07] border border-[#2B1A10]/15 overflow-hidden">
           <span
-            className="wanted-ink font-[family-name:var(--font-cinzel)] font-black text-2xl sm:text-[1.7rem] leading-none"
+            className="wanted-ink font-[family-name:var(--font-cinzel)] font-black text-xl sm:text-2xl leading-none shrink-0"
             title="Berries (1 seguidor = ฿10,000)"
           >
             ฿
@@ -164,7 +164,7 @@ export function WantedPosterCard({
           <AnimatedCounter
             value={bounty}
             suffix="-"
-            className="wanted-ink font-[family-name:var(--font-mono)] font-extrabold text-lg sm:text-xl tracking-wider"
+            className="wanted-ink font-[family-name:var(--font-mono)] font-extrabold text-base sm:text-lg tracking-normal tabular-nums whitespace-nowrap"
           />
         </div>
 

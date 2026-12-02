@@ -38,7 +38,7 @@ export function HeroSection({
   return (
     <section
       id="inicio"
-      className="relative min-h-[95vh] flex items-center pt-28 pb-16 overflow-hidden"
+      className="relative min-h-[85svh] flex items-center pt-24 sm:pt-28 pb-12 sm:pb-16 overflow-hidden"
     >
       {/* Vintage Grand Line Map Atmosphere Layer */}
       <div className="absolute inset-0 pointer-events-none select-none overflow-hidden">
@@ -190,8 +190,8 @@ export function HeroSection({
               className="relative w-full max-w-[460px] [perspective:1100px]"
             >
               {/* Orbiting Decorative Log Pose Ring */}
-              <div className="absolute -inset-4 rounded-[34px] border border-purple-500/25 pointer-events-none" />
-              <div className="absolute -inset-8 rounded-full border border-dashed border-amber-400/15 spin-slow pointer-events-none" />
+              <div className="absolute -inset-2 sm:-inset-4 rounded-[34px] border border-purple-500/25 pointer-events-none" />
+              <div className="hidden sm:block absolute -inset-7 rounded-full border border-dashed border-amber-400/15 spin-slow pointer-events-none" />
 
               {/* 3D Interactive Card housing the real Dark Steel Grand Line Logo */}
               <div

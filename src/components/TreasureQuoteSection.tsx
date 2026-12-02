@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Calculator,
   Clock,
@@ -9,12 +9,19 @@ import {
   ShieldCheck,
   Sparkles,
   MapPin,
+  Ticket,
+  X,
 } from "lucide-react";
 import { CrewArtist, STUDIO_INFO, buildWhatsAppLink } from "@/data/studio";
+import { UnlockedVoucher } from "@/data/loyalty";
 import { AnimatedCounter } from "./AnimatedCounter";
 
 interface TreasureQuoteSectionProps {
   crew: CrewArtist[];
+  externalZone?: { zoneLabel: string; isPiercing: boolean; nonce: number } | null;
+  vouchers: UnlockedVoucher[];
+  activeVoucherId: string | null;
+  onSelectVoucher: (voucherId: string | null) => void;
 }
 
 const SERVICE_TYPES = [
@@ -38,7 +45,13 @@ const COMPLEXITY = [
   { id: "color", label: "Full Color / Cómic", mult: 1.65, hoursBase: 3.5 },
 ];
 
-export function TreasureQuoteSection({ crew }: TreasureQuoteSectionProps) {
+export function TreasureQuoteSection({
+  crew,
+  externalZone,
+  vouchers,
+  activeVoucherId,
+  onSelectVoucher,
+}: TreasureQuoteSectionProps) {
   const [serviceId, setServiceId] = useState("tattoo");
   const [zone, setZone] = useState(BODY_ZONES[0].label);
   const [sizeCm, setSizeCm] = useState(14);
@@ -46,18 +59,36 @@ export function TreasureQuoteSection({ crew }: TreasureQuoteSectionProps) {
   const [artistName, setArtistName] = useState(crew[0]?.name || "GABRIEL ZAMORA");
   const [ideaNotes, setIdeaNotes] = useState("");
 
+  useEffect(() => {
+    if (!externalZone) return;
+    setZone(externalZone.zoneLabel);
+    if (externalZone.isPiercing) {
+      setServiceId("piercing");
+      setArtistName("KARLA ALARCÓN");
+    } else {
+      setServiceId((prev) => (prev === "piercing" ? "tattoo" : prev));
+    }
+  }, [externalZone]);
+
   const service = SERVICE_TYPES.find((s) => s.id === serviceId) || SERVICE_TYPES[0];
   const zoneObj = BODY_ZONES.find((z) => z.label === zone) || BODY_ZONES[0];
   const compObj = COMPLEXITY.find((c) => c.id === complexityId) || COMPLEXITY[1];
 
+  const activeVoucher = vouchers.find((v) => v.id === activeVoucherId) || null;
+  const discountRate = activeVoucher ? activeVoucher.discountPercent / 100 : 0;
+
   const isPiercing = serviceId === "piercing";
   const rawEstimate = isPiercing
     ? Math.round((service.baseMxn + (sizeCm > 15 ? 350 : 150)) / 50) * 50
-    : Math.round((service.baseMxn + sizeCm * 95) * zoneObj.mult * compObj.mult / 50) * 50;
+    : Math.round(((service.baseMxn + sizeCm * 95) * zoneObj.mult * compObj.mult) / 50) * 50;
 
-  const minMxn = Math.max(450, rawEstimate - (isPiercing ? 100 : 250));
-  const maxMxn = rawEstimate + (isPiercing ? 250 : 450);
-  const berryEquivalent = rawEstimate * 1000;
+  const baseMinMxn = Math.max(450, rawEstimate - (isPiercing ? 100 : 250));
+  const baseMaxMxn = rawEstimate + (isPiercing ? 250 : 450);
+
+  const minMxn = Math.round((baseMinMxn * (1 - discountRate)) / 10) * 10;
+  const maxMxn = Math.round((baseMaxMxn * (1 - discountRate)) / 10) * 10;
+
+  const berryEquivalent = Math.round(rawEstimate * (1 - discountRate)) * 1000;
   const estHours = isPiercing
     ? "30 – 45 min"
     : `${Math.max(1, Math.round(compObj.hoursBase + sizeCm / 12))} – ${Math.max(
@@ -67,12 +98,19 @@ export function TreasureQuoteSection({ crew }: TreasureQuoteSectionProps) {
 
   const whatsappSummary = `¡Hola Grand Line Tattoo Studio! Quiero cotizar y agendar:\n• Servicio: ${service.label}\n• Artista: ${artistName}\n• Zona: ${zone}\n${
     !isPiercing ? `• Tamaño aprox: ${sizeCm} cm\n• Estilo: ${compObj.label}\n` : ""
+  }${
+    activeVoucher
+      ? `• Cupón Club VIP: ${activeVoucher.code} (${activeVoucher.title})\n`
+      : ""
   }• Estimado web: $${minMxn.toLocaleString("en-US")} – $${maxMxn.toLocaleString("en-US")} MXN${
     ideaNotes.trim() ? `\n• Mi idea: ${ideaNotes.trim()}` : ""
   }`;
 
   return (
-    <section id="cotizador" className="relative py-20 sm:py-28 border-t border-white/8">
+    <section
+      id="cotizador"
+      className="relative py-20 sm:py-28 border-t border-white/8 scroll-mt-24"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="text-center max-w-2xl mx-auto mb-12 space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/12 border border-emerald-400/30 text-emerald-300 text-xs font-bold tracking-widest uppercase">
@@ -86,13 +124,14 @@ export function TreasureQuoteSection({ crew }: TreasureQuoteSectionProps) {
             </span>
           </h2>
           <p className="text-zinc-400 text-sm sm:text-base">
-            Arma tu cotización interactiva en segundos y mándala lista por WhatsApp al estudio.
+            Arma tu cotización interactiva en segundos, aplica tus cupones del Club de Fidelidad y
+            mándala lista por WhatsApp al estudio.
           </p>
         </div>
 
         <div className="grid lg:grid-cols-12 gap-7 items-stretch">
           {/* Left Interactive Quote Builder */}
-          <div className="lg:col-span-7 rounded-3xl glass-deck p-6 sm:p-7 space-y-5">
+          <div className="lg:col-span-7 rounded-3xl glass-deck p-5 sm:p-7 space-y-5">
             {/* Service Type */}
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2">
@@ -227,19 +266,68 @@ export function TreasureQuoteSection({ crew }: TreasureQuoteSectionProps) {
               </div>
             </div>
 
+            {/* Loyalty Voucher Selector Bar */}
+            {vouchers.length > 0 && (
+              <div className="rounded-2xl bg-purple-500/10 border border-purple-400/30 p-3.5 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-extrabold text-amber-300 flex items-center gap-1.5">
+                    <Ticket className="w-4 h-4" />
+                    Aplicar Premio del Club de Fidelidad
+                  </span>
+                  {activeVoucher && (
+                    <button
+                      type="button"
+                      onClick={() => onSelectVoucher(null)}
+                      className="inline-flex items-center gap-1 text-[11px] text-zinc-400 hover:text-white cursor-pointer"
+                    >
+                      <X className="w-3 h-3" /> Quitar
+                    </button>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {vouchers.map((v) => {
+                    const selected = activeVoucherId === v.id;
+                    return (
+                      <button
+                        key={v.id}
+                        type="button"
+                        onClick={() => onSelectVoucher(selected ? null : v.id)}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                          selected
+                            ? "bg-emerald-400 text-black border-emerald-300"
+                            : "bg-black/40 text-zinc-200 border-white/15 hover:border-amber-400/50"
+                        }`}
+                      >
+                        {v.code} · {v.discountPercent > 0 ? `-${v.discountPercent}%` : v.title}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             {/* Live Estimate Result Bar */}
             <div className="rounded-2xl bg-gradient-to-r from-[#1A132A] via-[#171625] to-[#231B12] border border-amber-400/30 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <div className="text-[11px] uppercase tracking-widest text-amber-300 font-bold flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5" />
-                  Estimado Aproximado
+                  {activeVoucher
+                    ? `Estimado con Cupón ${activeVoucher.code}`
+                    : "Estimado Aproximado"}
                 </div>
-                <div className="mt-1 font-[family-name:var(--font-mono)] text-2xl sm:text-3xl font-extrabold text-white">
-                  ${minMxn.toLocaleString("en-US")} – ${maxMxn.toLocaleString("en-US")}{" "}
-                  <span className="text-sm text-zinc-400">MXN</span>
+                <div className="mt-1 flex flex-wrap items-baseline gap-2">
+                  <div className="font-[family-name:var(--font-mono)] text-2xl sm:text-3xl font-extrabold text-white tabular-nums">
+                    ${minMxn.toLocaleString("en-US")} – ${maxMxn.toLocaleString("en-US")}{" "}
+                    <span className="text-sm text-zinc-400">MXN</span>
+                  </div>
+                  {activeVoucher && activeVoucher.discountPercent > 0 && (
+                    <span className="text-xs font-mono line-through text-zinc-500">
+                      ${baseMinMxn.toLocaleString("en-US")} – ${baseMaxMxn.toLocaleString("en-US")}
+                    </span>
+                  )}
                 </div>
                 <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-zinc-300">
-                  <span className="inline-flex items-center gap-1 text-amber-300 font-mono font-bold">
+                  <span className="inline-flex items-center gap-1 text-amber-300 font-mono font-bold tabular-nums">
                     ฿ <AnimatedCounter value={berryEquivalent} />- Berries
                   </span>
                   <span className="inline-flex items-center gap-1 text-purple-300">
@@ -270,7 +358,7 @@ export function TreasureQuoteSection({ crew }: TreasureQuoteSectionProps) {
                 className="w-full h-auto object-cover"
               />
               <div className="p-5 space-y-3">
-                <div className="flex items-center justify-between text-xs text-zinc-400">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400">
                   <span className="inline-flex items-center gap-1.5 text-amber-300 font-bold">
                     <MapPin className="w-3.5 h-3.5" />
                     {STUDIO_INFO.location}
@@ -288,7 +376,9 @@ export function TreasureQuoteSection({ crew }: TreasureQuoteSectionProps) {
                     {STUDIO_INFO.instagramHandle}
                   </a>
                   <a
-                    href={buildWhatsAppLink("¡Hola Grand Line Tattoo Studio! Quiero agendar una cita.")}
+                    href={buildWhatsAppLink(
+                      "¡Hola Grand Line Tattoo Studio! Quiero agendar una cita."
+                    )}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-emerald-200 text-xs font-bold transition-colors"
@@ -309,15 +399,24 @@ export function TreasureQuoteSection({ crew }: TreasureQuoteSectionProps) {
               <ul className="space-y-2 text-xs text-zinc-300 leading-relaxed">
                 <li className="flex gap-2">
                   <span className="text-amber-400 font-bold">✦</span>
-                  <span>Material 100% estéril desechable, cartuchos sellados y tintas veganas certificadas.</span>
+                  <span>
+                    Material 100% estéril desechable, cartuchos sellados y tintas veganas
+                    certificadas.
+                  </span>
                 </li>
                 <li className="flex gap-2">
                   <span className="text-amber-400 font-bold">✦</span>
-                  <span>Joyería de titanio grado implante ASTM F-136 para todas las perforaciones con Karla.</span>
+                  <span>
+                    Joyería de titanio grado implante ASTM F-136 para todas las perforaciones con
+                    Karla.
+                  </span>
                 </li>
                 <li className="flex gap-2">
                   <span className="text-amber-400 font-bold">✦</span>
-                  <span>Diseños personalizados previos a tu cita y guía completa de cuidados post-sesión.</span>
+                  <span>
+                    Diseños personalizados previos a tu cita y guía completa de cuidados
+                    post-sesión.
+                  </span>
                 </li>
               </ul>
             </div>

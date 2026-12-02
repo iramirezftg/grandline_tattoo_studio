@@ -16,7 +16,15 @@ Aplicación web moderna, dinámica e interactiva inspirada en **One Piece** para
    - Comparador deslizante **Antes / Después**, descarga de preview en alta calidad PNG y botón directo para cotizar por WhatsApp.
    - Listo para conectar con **Google Gemini AI** (`/api/ai-tattoo`) para renderizado fotorrealista sobre piel y creación de nuevos diseños por texto.
 
-3. **Creador de tu Propio Cartel WANTED (`#crea-tu-wanted`)**
+3. **Club de Fidelidad Gamificado — "Pasaporte Pirata Grand Line" (`#club-fidelidad`)**
+   - Mapa de fidelidad de **6 Islas** (*East Blue → Alabasta → Water 7 → Sabaody → Wano → Laugh Tale*) con recompensas reales (Sticker Pack, 10% OFF, Retoque gratis, 15% OFF, Mini Flash/Piercing y 25% OFF Yonko VIP).
+   - **Ruleta del Timón del Tesoro** interactiva para ganar cupones con códigos únicos aplicables directamente al cotizador y a WhatsApp.
+   - **Misiones Interactivas** con logros flotantes y sistema de rangos piratas persistido en el dispositivo.
+
+4. **Mapa Interactivo de Zonas y Nivel de Haki (`#mapa-haki`)**
+   - Silueta corporal interactiva con puntos táctiles para explorar escala de dolor, curación, artista recomendado y saltar con un clic al Probador IA o al Cotizador.
+
+5. **Creador de tu Propio Cartel WANTED (`#crea-tu-wanted`)**
    - Los visitantes pueden tomarse una selfie o subir su foto, elegir su nombre pirata, ingresar sus seguidores de Instagram para calcular su recompensa y descargar un PNG en alta resolución para compartir en Instagram Stories etiquetando a `@grandline.tattoo`.
 
 4. **Quiz Interactivo "Brújula Log Pose" (`#log-pose`)**

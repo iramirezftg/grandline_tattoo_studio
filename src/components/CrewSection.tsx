@@ -122,7 +122,7 @@ export function CrewSection({
   };
 
   return (
-    <section id="tripulacion" className="relative py-20 sm:py-24">
+    <section id="tripulacion" className="relative py-20 sm:py-24 scroll-mt-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         {/* Section Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
@@ -366,7 +366,7 @@ export function CrewSection({
         </div>
 
         {/* Wanted Posters Grid */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-7">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 sm:gap-7">
           {filteredCrew.map((artist) => (
             <WantedPosterCard
               key={artist.id}
