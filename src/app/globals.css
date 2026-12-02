@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-syne), ui-sans-serif, system-ui, sans-serif;
+  --font-wanted: var(--font-cinzel), Georgia, serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
+}
+
+:root {
+  --font-jakarta: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-syne: "Syne", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-cinzel: "Cinzel", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --obsidian: #08080d;
+  --slate-abyss: #11121c;
+  --haki-purple: #9333ea;
+  --haki-glow: #a855f7;
+  --berry-gold: #f5b731;
+  --parchment-light: #efe0bd;
+  --parchment-mid: #dfc899;
+  --parchment-dark: #c9ab74;
+  --sepia-ink: #2b1a10;
+}
+
+body {
+  background-color: var(--obsidian);
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(147, 51, 234, 0.22), transparent 65%),
+    radial-gradient(ellipse 50% 40% at 90% 35%, rgba(245, 183, 49, 0.08), transparent 60%),
+    radial-gradient(ellipse 45% 40% at 10% 75%, rgba(147, 51, 234, 0.12), transparent 65%);
+}
+
+/* Authentic Weathered One Piece Wanted Poster Surface */
+.wanted-parchment {
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255, 250, 235, 0.55) 0%, transparent 55%),
+    radial-gradient(circle at 85% 80%, rgba(139, 98, 43, 0.25) 0%, transparent 55%),
+    linear-gradient(155deg, #f2e4c4 0%, #e4cfa2 45%, #d6bb85 100%);
+  box-shadow:
+    inset 0 0 38px rgba(84, 52, 22, 0.34),
+    inset 0 0 3px rgba(43, 26, 16, 0.55),
+    0 24px 48px -12px rgba(0, 0, 0, 0.78);
+  position: relative;
+}
+
+.wanted-parchment::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.16;
+  background-image: radial-gradient(#3c2415 0.65px, transparent 0.65px),
+    radial-gradient(#5a3a22 0.65px, transparent 0.65px);
+  background-size: 14px 14px;
+  background-position: 0 0, 7px 7px;
+  mix-blend-mode: multiply;
+}
+
+.wanted-ink {
+  color: #2b1a10;
+  text-shadow: 0 1px 0 rgba(255, 245, 220, 0.35);
+}
+
+/* Subtle Haki glow pulse */
+@keyframes hakiPulse {
+  0%, 100% {
+    box-shadow: 0 0 24px rgba(168, 85, 247, 0.35), 0 0 60px rgba(147, 51, 234, 0.15);
+  }
+  50% {
+    box-shadow: 0 0 36px rgba(168, 85, 247, 0.62), 0 0 85px rgba(245, 183, 49, 0.18);
+  }
+}
+
+.haki-glow {
+  animation: hakiPulse 4s ease-in-out infinite;
+}
+
+/* Floating compass spin accent */
+@keyframes slowSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin-slow {
+  animation: slowSpin 38s linear infinite;
+}
+
+/* Glass panel dark modern */
+.glass-deck {
+  background: rgba(17, 18, 28, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Custom Sleek Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #08080d;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #9333ea, #f5b731);
+  border-radius: 9999px;
+}
+
+/* Range Input Styling */
+input[type="range"] {
+  accent-color: #a855f7;
+}
